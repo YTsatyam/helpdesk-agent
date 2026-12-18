@@ -1,0 +1,6 @@
+google-genai
+mcp
+psycopg2-binary
+python-dotenv
+streamlit
+edge-tts
