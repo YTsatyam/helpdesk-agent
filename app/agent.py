@@ -12,6 +12,12 @@ from app.config import GEMINI_API_KEY, GEMINI_MODEL
 from app.guardrails import check_input, redact_pii
 from app.rag import search_policies
 
+
+async def search_policies_tool(query: str) -> str:
+    """Search HR and IT policy documents. Returns the top matching passages,
+    each labelled with its source file. Use this for any policy question."""
+    return await asyncio.to_thread(search_policies, query)
+
 SYSTEM_PROMPT = """You are an internal HR/IT helpdesk assistant.
 - For policy questions, call search_policies and answer ONLY from what it returns.
   End with the source file names you used, like (Source: leave_policy.md).
@@ -45,8 +51,7 @@ async def answer(question: str) -> str:
                 contents=question,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_PROMPT,
-                    tools=[session, search_policies],
-                ),
+                    tools=[session, search_policies_tool],                ),
             )
     return redact_pii(resp.text or "Sorry, I couldn't produce an answer.")
 
