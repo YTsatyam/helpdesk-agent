@@ -69,7 +69,7 @@ Offline guardrail unit tests: `python -m tests.test_guardrails`.
 
 ## Hardest part
 
-<!-- WRITE THIS YOURSELF, 3-5 sentences, one real problem you hit and how you fixed it -->
+The hardest part was getting RAG and MCP to work together in one agent. The database tool worked and the policy search worked on its own, but when the agent called the policy search, the run hung and then crashed with a broken-stream error. The cause was that my search function is blocking (an embedding call plus a database query), and I was calling it directly inside the async loop that also keeps the MCP connection alive, so the MCP connection broke. I fixed it by running the search in a separate thread with asyncio.to_thread. The clue was that the same search worked fine when I ran it by itself. If I had more time, I would make the whole retrieval path async and add a test that calls a RAG tool and an MCP tool in the same request, so this kind of break gets caught automatically.
 
 ## What I would improve
 
